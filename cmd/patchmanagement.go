@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"time"
 
@@ -30,8 +31,18 @@ func SetDowntime(c *cli.Context) error {
 	nodeName := c.String("node-name")
 	retryOnDrainFailed := c.Bool("retry-on-drain-failed")
 	nbRetry := c.Int("number-retry")
+	globalTimeout := c.Duration("timeout")
+	drainTimeout := c.Duration("drain-timeout")
 
-	err = setDowntime(ctx, cmd, nodeName, retryOnDrainFailed, nbRetry)
+	// 0 means "no global timeout" (see getContext), so skip the check.
+	if globalTimeout > 0 && globalTimeout < drainTimeout*time.Duration(nbRetry) {
+		return fmt.Errorf(
+			"global timeout (%s) must be greater than or equal to drain-timeout (%s) x number-retry (%d)",
+			globalTimeout, drainTimeout, nbRetry,
+		)
+	}
+
+	err = setDowntime(ctx, cmd, nodeName, drainTimeout, retryOnDrainFailed, nbRetry)
 	if err != nil {
 		log.Error(err.Error())
 
@@ -92,7 +103,7 @@ func UnsetDowntime(c *cli.Context) error {
 }
 
 // retry params permit to mitigeate when patch master node, the time the LB switch to another master node
-func setDowntime(ctx context.Context, cmd *kubetool.Kubetool, nodeName string, retryDrainOnFailed bool, nbRetry int) (err error) {
+func setDowntime(ctx context.Context, cmd *kubetool.Kubetool, nodeName string, drainTimeout time.Duration, retryDrainOnFailed bool, nbRetry int) (err error) {
 	// check the node status
 	isOk, err := cmd.NodeOk(ctx, nodeName)
 	if err != nil {
@@ -141,7 +152,7 @@ func setDowntime(ctx context.Context, cmd *kubetool.Kubetool, nodeName string, r
 	if retryDrainOnFailed {
 		currentRetry := 0
 		for currentRetry < nbRetry {
-			err = cmd.Drain(ctx, nodeName, 600*time.Second)
+			err = cmd.Drain(ctx, nodeName, drainTimeout)
 			if err != nil {
 				log.Errorf("Error when drain node %s, retry in few seconds ...\n%s", nodeName, err.Error())
 				time.Sleep(10 * time.Second)
@@ -156,7 +167,7 @@ func setDowntime(ctx context.Context, cmd *kubetool.Kubetool, nodeName string, r
 		}
 
 	} else {
-		err = cmd.Drain(ctx, nodeName, 600*time.Second)
+		err = cmd.Drain(ctx, nodeName, drainTimeout)
 		if err != nil {
 			log.Errorf("Error when drain node %s\n%s", nodeName, err.Error())
 			return kubetool.NewRescuePostJobError(err)

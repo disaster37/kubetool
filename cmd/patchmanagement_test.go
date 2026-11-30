@@ -47,7 +47,7 @@ func (s *TestSuite) TestSetDowntimeWhenNodeNotReady() {
 	})
 	cmd := kubetool.NewConnexionFromClient(fakeClient, dynamicFakeClient)
 
-	err := setDowntime(context.TODO(), cmd, "fake-node", false, 0)
+	err := setDowntime(context.TODO(), cmd, "fake-node", 1*time.Hour, false, 0)
 	assert.Error(s.T(), err, "Node fake-node is not on ready state")
 }
 
@@ -91,7 +91,7 @@ func (s *TestSuite) TestSetDowntimeWhenCordonFailed() {
 	})
 	cmd := kubetool.NewConnexionFromClient(fakeClient, dynamicFakeClient)
 
-	err := setDowntime(context.TODO(), cmd, "fake-node", false, 0)
+	err := setDowntime(context.TODO(), cmd, "fake-node", 1*time.Hour, false, 0)
 	assert.Error(s.T(), err, "Cordon failed")
 }
 
@@ -135,7 +135,7 @@ func (s *TestSuite) TestSetDowntimeWhenCordonFailedWithRetry() {
 	})
 	cmd := kubetool.NewConnexionFromClient(fakeClient, dynamicFakeClient)
 
-	err := setDowntime(context.TODO(), cmd, "fake-node", true, 1)
+	err := setDowntime(context.TODO(), cmd, "fake-node", 1*time.Hour, true, 1)
 	assert.Error(s.T(), err, "Cordon failed")
 }
 
@@ -207,7 +207,7 @@ func (s *TestSuite) TestSetDowntimeWhenNoPodsAndDrainSuccess() {
 	})
 	cmd := kubetool.NewConnexionFromClient(fakeClient, dynamicFakeClient)
 
-	err := setDowntime(context.TODO(), cmd, "fake-node", false, 0)
+	err := setDowntime(context.TODO(), cmd, "fake-node", 1*time.Hour, false, 0)
 	assert.NoError(s.T(), err)
 }
 
@@ -307,7 +307,7 @@ func (s *TestSuite) TestSetDowntimeWhenPodsAndDrainSuccess() {
 	})
 	cmd := kubetool.NewConnexionFromClient(fakeClient, dynamicFakeClient)
 
-	_ = setDowntime(context.TODO(), cmd, "fake-node", false, 0)
+	_ = setDowntime(context.TODO(), cmd, "fake-node", 1*time.Hour, false, 0)
 	// No more working
 	// err := setDowntime(context.TODO(), cmd, "fake-node", false, 0)
 	// assert.NoError(s.T(), err)
@@ -413,7 +413,7 @@ func (s *TestSuite) TestSetDowntimeWhenPodsAndDrainFailed() {
 	})
 	cmd := kubetool.NewConnexionFromClient(fakeClient, dynamicFakeClient)
 
-	err := setDowntime(context.TODO(), cmd, "fake-node", false, 0)
+	err := setDowntime(context.TODO(), cmd, "fake-node", 1*time.Hour, false, 0)
 	assert.Error(s.T(), err, "Failed to delete pod")
 }
 
@@ -555,7 +555,7 @@ func (s *TestSuite) TestSetDowntimeWhenPodsAndPrejobWitSecretAndDrainSuccess() {
 	})
 	cmd := kubetool.NewConnexionFromClient(fakeClient, dynamicFakeClient)
 
-	_ = setDowntime(context.TODO(), cmd, "fake-node", false, 0)
+	_ = setDowntime(context.TODO(), cmd, "fake-node", 1*time.Hour, false, 0)
 	// no more working
 	// err := setDowntime(context.TODO(), cmd, "fake-node", false, 0)
 	// assert.NoError(s.T(), err)

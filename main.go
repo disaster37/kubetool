@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"time"
 
 	"github.com/disaster37/kubetool/v1.32/cmd"
 	log "github.com/sirupsen/logrus"
@@ -76,6 +77,11 @@ func run(args []string) error {
 					Name:  "number-retry",
 					Usage: "How many retry",
 					Value: 3,
+				},
+				&cli.DurationFlag{
+					Name:  "drain-timeout",
+					Usage: "The drain timeout before return error",
+					Value: time.Hour * 1,
 				},
 			},
 			Action: cmd.SetDowntime,
